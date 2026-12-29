@@ -4,7 +4,7 @@
   outputs = { nixpkgs, ... }:
     let each = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ]; in {
       devShells = each (system: let pkgs = nixpkgs.legacyPackages.${system}; in {
-        default = pkgs.mkShellNoCC { packages = [ pkgs.apache-jena ]; };
+        default = pkgs.mkShellNoCC { packages = with pkgs; [ apache-jena jdk_headless which diffutils findutils gnused gnugrep gawk ]; };
       });
     };
 }
