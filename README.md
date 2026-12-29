@@ -7,10 +7,10 @@ An RDF vocabulary that says what each cryptographic value is made of and what it
 - `rules/`: one rule a file, in SPARQL.
 - `shapes/`: what a description must state, or the answers would be wrong in silence.
 - `examples/letter`: a letter under two locks, from Alice to Bob.
-- `examples/newcomer`: Dora leaves a group and Carla joins it. The facts are written by hand, not read from a real history. The signatures of more than half of the admins are [decided and not built](https://github.com/paolino/kelgroups/issues/97).
+- `examples/newcomer`: Dora leaves a group and Carla joins it. The facts are written by hand, not read from a real history. The signature of an admin is the next action they sign, and more than half of the admins make it enough: [who signs for a newcomer's keys](https://github.com/paolino/kelgroups/blob/main/docs/docs/locked-groups.md).
 - `questions/` in each example: every question with its answer, written by hand.
 
-`./check letter` and `./check newcomer` work out who knows what and compare the answers. `./check-can-fail` leaves out each rule, makes the examples wrong in seven ways, and expects a difference each time. Both need Apache Jena on the path: `nix shell nixpkgs#apache-jena -c ./check letter`.
+`./check letter` and `./check newcomer` work out who knows what and compare the answers. `./check-can-fail` leaves out each rule, makes the examples wrong in seven ways, and expects a difference each time. Both need Apache Jena, which the flake brings: `nix develop -c ./check letter`.
 
 ## What an answer means
 

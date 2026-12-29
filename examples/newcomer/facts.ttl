@@ -1,5 +1,5 @@
 # Anna founds a group with Bruno and Dora. Dora leaves. Anna adds Carla, and Bruno signs for the keys Carla received.
-# That more than half of the admins sign is decided and not built: https://github.com/paolino/kelgroups/issues/97
+# The signature of an admin is the next action they sign; more than half of the admins make it enough: https://github.com/paolino/kelgroups/blob/main/docs/docs/locked-groups.md
 @prefix c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
 @prefix g: <https://lambdasistemi.github.io/cryptography-ontology/groups#> .
 @prefix : <urn:example:newcomer#> .

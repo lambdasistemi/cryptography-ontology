@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  answers:
+    name: Answers
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix develop --quiet -c ./check letter
+      - run: nix develop --quiet -c ./check newcomer
+
+  wrong-descriptions:
+    name: Wrong descriptions are noticed
+    runs-on: nixos
+    steps:
+      - uses: actions/checkout@v6
+      - run: nix develop --quiet -c ./check-can-fail
