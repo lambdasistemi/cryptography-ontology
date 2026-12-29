@@ -1,0 +1,4 @@
+PREFIX c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#>
+PREFIX g: <https://lambdasistemi.github.io/cryptography-ontology/groups#>
+PREFIX : <urn:example:newcomer#>
+SELECT (REPLACE(STR(?x),'.*#','') AS ?answer) WHERE { { SELECT ?x (COUNT(DISTINCT ?a) AS ?n) WHERE { [] g:adds ?x . ?copy g:copyFor ?x . ?s c:covers ?copy ; g:signer ?a . :group g:admin ?a } GROUP BY ?x } { SELECT (COUNT(?b) AS ?all) WHERE { :group g:admin ?b } } FILTER (2 * ?n > ?all) } ORDER BY ?answer

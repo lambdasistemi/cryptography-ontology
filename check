@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# check [RULE-LEFT-OUT] [EXAMPLE]: work out who knows what, and compare each question with its written answer
+# check EXAMPLE [RULE-LEFT-OUT] [FACTS]: work out who knows what, and compare each question with its written answer
 set -euo pipefail
-cd "$(dirname "$0")"; out=${1:-none}; ex=${2:-examples/a-letter-under-two-locks.ttl}; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+cd "$(dirname "$0")"; name=${1:?letter or newcomer}; out=${2:-none}; ex=${3:-examples/$name/facts.ttl}; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 one() { for f in rules/*.ru; do [ "$(basename "$f" .ru)" = "$out" ] || cat "$f"; done; }
 rounds=12
 { cat rules/prefix; for _ in $(seq $rounds); do one; done; echo 'INSERT DATA {}'; } > "$t/all.ru"
 { cat rules/prefix; one; echo 'INSERT DATA {}'; } > "$t/more.ru"
-update --data=vocab/cryptography.ttl --data="$ex" --update="$t/all.ru" --dump > "$t/known.trig"
+update --data=vocab/cryptography.ttl --data=vocab/groups.ttl --data="$ex" --update="$t/all.ru" --dump > "$t/known.trig"
 riot --output=nq "$t/known.trig" 2>/dev/null | sort -u > "$t/a"
 bad=0
 if [ "$out" = none ]; then
@@ -14,9 +14,9 @@ if [ "$out" = none ]; then
   [ "$(wc -l < "$t/a")" = "$(wc -l < "$t/b")" ] || { echo "more to find after $rounds rounds"; bad=1; }
   shacl validate --text --shapes shapes/well-formed.ttl --data "$t/known.trig" > "$t/shape" || true; grep -qi "^conforms" "$t/shape" || { cat "$t/shape"; echo "not well formed"; bad=1; }
 fi
-for q in questions/*.rq; do
+for q in examples/$name/questions/*.rq; do
   n=$(basename "$q" .rq)
   arq --data="$t/known.trig" --query="$q" --results=csv | tail -n +2 | tr -d '\r' > "$t/$n"
-  if diff "questions/$n.expected" "$t/$n" > "$t/d"; then echo "ok   $n"; else echo "DIFF $n: $(grep '^[<>]' "$t/d" | tr '\n' ' ')"; bad=1; fi
+  if diff "examples/$name/questions/$n.expected" "$t/$n" > "$t/d"; then echo "ok   $n"; else echo "DIFF $n: $(grep '^[<>]' "$t/d" | tr '\n' ' ')"; bad=1; fi
 done
 exit $bad

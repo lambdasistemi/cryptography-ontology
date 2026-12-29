@@ -1,0 +1,31 @@
+@prefix g:    <https://lambdasistemi.github.io/cryptography-ontology/groups#> .
+@prefix c:    <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://lambdasistemi.github.io/cryptography-ontology/groups> a owl:Ontology ;
+  owl:imports <https://lambdasistemi.github.io/cryptography-ontology/vocab> ;
+  rdfs:label "Groups only their members can read"@en ;
+  dcterms:source <https://github.com/paolino/kelgroups/blob/main/docs/docs/locked-groups.md> ;
+  owl:versionInfo "0.1.0" .
+
+g:Group a owl:Class ; rdfs:label "Group"@en .
+g:member a owl:ObjectProperty ; rdfs:domain g:Group ; rdfs:range c:Agent ; rdfs:label "member"@en .
+g:admin a owl:ObjectProperty ; rdfs:subPropertyOf g:member ; rdfs:label "admin"@en .
+
+g:Action a owl:Class ; rdfs:subClassOf c:Message ; rdfs:label "Action"@en ;
+  rdfs:comment "One entry of the group's history. Its author signs it whole."@en .
+g:after a owl:ObjectProperty ; rdfs:domain g:Action ; rdfs:range g:Action ; rdfs:label "after"@en ;
+  rdfs:comment "The entry of the history it goes on from."@en .
+g:adds a owl:ObjectProperty ; rdfs:domain g:Action ; rdfs:range c:Agent ; rdfs:label "adds"@en .
+
+g:ReadingKey a owl:Class ; rdfs:subClassOf c:SymmetricKey ; rdfs:label "Reading key"@en ;
+  rdfs:comment "What the members write is locked with it. The server never has it."@en .
+g:brings a owl:ObjectProperty ; rdfs:domain g:Action ; rdfs:range g:ReadingKey ; rdfs:label "brings"@en .
+g:Copy a owl:Class ; rdfs:subClassOf c:Ciphertext ; rdfs:label "Copy"@en ;
+  rdfs:comment "A reading key locked for one member."@en .
+g:copyFor a owl:ObjectProperty ; rdfs:domain g:Copy ; rdfs:range c:Agent ; rdfs:label "copy for"@en .
+g:LinkBack a owl:Class ; rdfs:subClassOf c:Ciphertext ; rdfs:label "Link back"@en ;
+  rdfs:comment "The reading key before, locked with the new one."@en .
+g:signer a owl:ObjectProperty ; rdfs:domain c:Signature ; rdfs:range c:Agent ; rdfs:label "signer"@en .

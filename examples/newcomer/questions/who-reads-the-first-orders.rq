@@ -1,0 +1,4 @@
+PREFIX c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#>
+PREFIX g: <https://lambdasistemi.github.io/cryptography-ontology/groups#>
+PREFIX : <urn:example:newcomer#>
+SELECT (REPLACE(STR(?x),'.*#','') AS ?answer) WHERE { ?x c:knows :firstOrders } ORDER BY ?answer

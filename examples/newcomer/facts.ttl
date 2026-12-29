@@ -1,0 +1,66 @@
+# Anna founds a group with Bruno and Dora. Dora leaves. Anna adds Carla, and Bruno signs for the keys Carla received.
+# That more than half of the admins sign is decided and not built: https://github.com/paolino/kelgroups/issues/97
+@prefix c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
+@prefix g: <https://lambdasistemi.github.io/cryptography-ontology/groups#> .
+@prefix : <urn:example:newcomer#> .
+
+:group a g:Group ; g:admin :anna , :bruno ; g:member :carla .
+
+:annaSeed a c:Seed .
+:annaSecret a c:SecretKey ; c:madeFrom :annaSeed .
+:annaLatticeSecret a c:SecretKey ; c:madeFrom :annaSeed .
+:annaKey a c:PublicKey ; c:publicHalfOf :annaSecret ; c:algorithm c:Ed25519 .
+:annaLatticeKey a c:PublicKey ; c:publicHalfOf :annaLatticeSecret ; c:algorithm c:ML-KEM-768 .
+
+:brunoSeed a c:Seed .
+:brunoSecret a c:SecretKey ; c:madeFrom :brunoSeed .
+:brunoLatticeSecret a c:SecretKey ; c:madeFrom :brunoSeed .
+:brunoKey a c:PublicKey ; c:publicHalfOf :brunoSecret ; c:algorithm c:Ed25519 .
+:brunoLatticeKey a c:PublicKey ; c:publicHalfOf :brunoLatticeSecret ; c:algorithm c:ML-KEM-768 .
+
+:carlaSeed a c:Seed .
+:carlaSecret a c:SecretKey ; c:madeFrom :carlaSeed .
+:carlaLatticeSecret a c:SecretKey ; c:madeFrom :carlaSeed .
+:carlaKey a c:PublicKey ; c:publicHalfOf :carlaSecret ; c:algorithm c:Ed25519 .
+:carlaLatticeKey a c:PublicKey ; c:publicHalfOf :carlaLatticeSecret ; c:algorithm c:ML-KEM-768 .
+
+:doraSeed a c:Seed .
+:doraSecret a c:SecretKey ; c:madeFrom :doraSeed .
+:doraLatticeSecret a c:SecretKey ; c:madeFrom :doraSeed .
+:doraKey a c:PublicKey ; c:publicHalfOf :doraSecret ; c:algorithm c:Ed25519 .
+:doraLatticeKey a c:PublicKey ; c:publicHalfOf :doraLatticeSecret ; c:algorithm c:ML-KEM-768 .
+
+# Three reading keys, each with a copy for whoever is a member then
+:readingKey1 a g:ReadingKey . :print1 a c:Digest ; c:digestOf :readingKey1 .
+:readingKey2 a g:ReadingKey . :print2 a c:Digest ; c:digestOf :readingKey2 .
+:readingKey3 a g:ReadingKey . :print3 a c:Digest ; c:digestOf :readingKey3 .
+:copy1ForAnna a g:Copy , c:Ciphertext ; g:copyFor :anna ; c:hides :readingKey1 ; c:opensWith :annaSecret , :annaLatticeSecret .
+:copy1ForBruno a g:Copy , c:Ciphertext ; g:copyFor :bruno ; c:hides :readingKey1 ; c:opensWith :brunoSecret , :brunoLatticeSecret .
+:copy1ForDora a g:Copy , c:Ciphertext ; g:copyFor :dora ; c:hides :readingKey1 ; c:opensWith :doraSecret , :doraLatticeSecret .
+:copy2ForAnna a g:Copy , c:Ciphertext ; g:copyFor :anna ; c:hides :readingKey2 ; c:opensWith :annaSecret , :annaLatticeSecret .
+:copy2ForBruno a g:Copy , c:Ciphertext ; g:copyFor :bruno ; c:hides :readingKey2 ; c:opensWith :brunoSecret , :brunoLatticeSecret .
+:copy3ForAnna a g:Copy , c:Ciphertext ; g:copyFor :anna ; c:hides :readingKey3 ; c:opensWith :annaSecret , :annaLatticeSecret .
+:copy3ForBruno a g:Copy , c:Ciphertext ; g:copyFor :bruno ; c:hides :readingKey3 ; c:opensWith :brunoSecret , :brunoLatticeSecret .
+:copy3ForCarla a g:Copy , c:Ciphertext ; g:copyFor :carla ; c:hides :readingKey3 ; c:opensWith :carlaSecret , :carlaLatticeSecret .
+:linkFrom2 a g:LinkBack , c:Ciphertext ; c:hides :readingKey1 ; c:opensWith :readingKey2 .
+:linkFrom3 a g:LinkBack , c:Ciphertext ; c:hides :readingKey2 ; c:opensWith :readingKey3 .
+
+# What is written in each period
+:firstOrders a c:Message . :lockedFirstOrders a c:Ciphertext ; c:hides :firstOrders ; c:opensWith :readingKey1 .
+:laterOrders a c:Message . :lockedLaterOrders a c:Ciphertext ; c:hides :laterOrders ; c:opensWith :readingKey2 .
+:newOrders a c:Message . :lockedNewOrders a c:Ciphertext ; c:hides :newOrders ; c:opensWith :readingKey3 .
+
+# The history
+:founding a g:Action , c:Message ; g:brings :readingKey1 ; c:contains :copy1ForAnna , :copy1ForBruno , :copy1ForDora , :print1 , :lockedFirstOrders .
+:afterDoraLeft a g:Action , c:Message ; g:after :founding ; g:brings :readingKey2 ; c:contains :copy2ForAnna , :copy2ForBruno , :print2 , :linkFrom2 , :lockedLaterOrders .
+:addingCarla a g:Action , c:Message ; g:after :afterDoraLeft ; g:adds :carla ; g:brings :readingKey3 ; c:contains :copy3ForAnna , :copy3ForBruno , :copy3ForCarla , :print3 , :linkFrom3 , :lockedNewOrders .
+:annaSignature a c:Signature ; g:signer :anna ; c:signs :addingCarla ; c:verifiesWith :annaKey .
+:whatCarlaReceived a c:Message ; c:contains :copy3ForCarla , :print3 , :linkFrom3 .
+:brunoSignature a c:Signature ; g:signer :bruno ; c:signs :whatCarlaReceived ; c:verifiesWith :brunoKey .
+
+# Everybody who gets the history, and the server that keeps it
+:anna a c:Agent ; c:knows :annaSeed , :founding , :afterDoraLeft , :addingCarla , :annaSignature , :brunoSignature , :whatCarlaReceived , :annaKey , :brunoKey .
+:bruno a c:Agent ; c:knows :brunoSeed , :founding , :afterDoraLeft , :addingCarla , :annaSignature , :brunoSignature , :whatCarlaReceived , :annaKey , :brunoKey .
+:carla a c:Agent ; c:knows :carlaSeed , :founding , :afterDoraLeft , :addingCarla , :annaSignature , :brunoSignature , :whatCarlaReceived , :annaKey , :brunoKey .
+:dora a c:Agent ; c:knows :doraSeed , :founding , :afterDoraLeft , :addingCarla , :annaSignature , :brunoSignature , :whatCarlaReceived , :annaKey , :brunoKey .
+:server a c:Agent ; c:knows :founding , :afterDoraLeft , :addingCarla , :annaSignature , :brunoSignature , :whatCarlaReceived , :annaKey , :brunoKey , :carlaKey , :doraKey .
