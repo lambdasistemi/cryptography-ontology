@@ -1,0 +1,39 @@
+# Alice sends Bob a letter. Its key is behind two locks, and Alice signs.
+@prefix c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
+@prefix : <urn:example:letter#> .
+
+# Bob's keys: the public halves are given out
+:bobSeed a c:Seed .
+:bobCurveSecret a c:SecretKey ; c:madeFrom :bobSeed .
+:bobLatticeSecret a c:SecretKey ; c:madeFrom :bobSeed .
+:bobCurveKey a c:PublicKey ; c:publicHalfOf :bobCurveSecret ; c:algorithm c:X25519 .
+:bobLatticeKey a c:PublicKey ; c:publicHalfOf :bobLatticeSecret ; c:algorithm c:ML-KEM-768 .
+
+# Alice's signing key, and the key she makes for this letter alone
+:aliceSecret a c:SecretKey .
+:aliceKey a c:PublicKey ; c:publicHalfOf :aliceSecret ; c:algorithm c:Ed25519 .
+:onceSecret a c:SecretKey .
+:onceKey a c:PublicKey ; c:publicHalfOf :onceSecret ; c:algorithm c:X25519 .
+
+# The two locks
+:firstShared a c:SharedSecret ; c:agreedBetween :onceKey , :bobCurveKey .
+:secondShared a c:SharedSecret .
+:encapsulation a c:Encapsulation ; c:hides :secondShared ; c:opensWith :bobLatticeSecret ; c:algorithm c:ML-KEM-768 .
+:letterKey a c:SymmetricKey ; c:madeFrom :firstShared , :secondShared .
+:letter a c:Message .
+:lockedLetter a c:Ciphertext ; c:hides :letter ; c:opensWith :letterKey ; c:algorithm c:ChaCha20-Poly1305 .
+
+# What is sent, and signed by its digest
+:envelope a c:Message ; c:contains :onceKey , :encapsulation , :lockedLetter , :letterDigest .
+:letterDigest a c:Digest ; c:digestOf :letter ; c:algorithm c:SHA-512 .
+:envelopeDigest a c:Digest ; c:digestOf :envelope ; c:algorithm c:SHA-512 .
+:aliceSignature a c:Signature ; c:signs :envelopeDigest ; c:verifiesWith :aliceKey .
+
+# Who starts with what. Everybody sees what is sent and all the public keys.
+:alice a c:Agent ; c:knows :aliceSecret , :onceSecret , :secondShared , :letter , :envelope , :bobCurveKey , :bobLatticeKey , :aliceSignature .
+:bob a c:Agent ; c:knows :bobSeed , :envelope , :aliceKey , :aliceSignature .
+:listener a c:Agent ; c:knows :envelope , :aliceKey , :aliceSignature , :bobCurveKey , :bobLatticeKey .
+:quantumListener a c:Agent ; c:has c:quantumComputer ; c:knows :envelope , :aliceKey , :aliceSignature , :bobCurveKey , :bobLatticeKey .
+:thiefOfTheCurveSecret a c:Agent ; c:knows :envelope , :bobCurveSecret .
+:thiefOfTheLatticeSecret a c:Agent ; c:knows :envelope , :bobLatticeSecret .
+:thiefOfTheSeed a c:Agent ; c:knows :envelope , :bobSeed .

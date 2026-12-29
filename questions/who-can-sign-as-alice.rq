@@ -1,0 +1,3 @@
+PREFIX c: <https://lambdasistemi.github.io/cryptography-ontology/vocab#>
+PREFIX : <urn:example:letter#>
+SELECT (REPLACE(STR(?x),'.*#','') AS ?answer) WHERE { ?x c:canSignAs :aliceKey } ORDER BY ?answer

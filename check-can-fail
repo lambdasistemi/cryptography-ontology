@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# check-can-fail: each rule left out, each lock taken away and a broken example must be noticed
+set -euo pipefail
+cd "$(dirname "$0")"; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; ex=examples/a-letter-under-two-locks.ttl
+sed 's/c:madeFrom :firstShared , :secondShared/c:madeFrom :firstShared/' $ex > "$t/without-the-second-lock.ttl"
+sed 's/c:madeFrom :firstShared , :secondShared/c:madeFrom :secondShared/' $ex > "$t/without-the-first-lock.ttl"
+sed 's/ c:opensWith :letterKey ;//' $ex > "$t/a-ciphertext-nothing-opens.ttl"
+{ for r in rules/*.ru; do echo "$(basename "$r" .ru) $ex rule-$(basename "$r" .ru)"; done
+  for v in "$t"/*.ttl; do cmp -s "$v" $ex && { echo "unchanged: $v"; exit 1; }; echo "none $v $(basename "$v" .ttl)"; done
+} | xargs -P 5 -L 1 bash -c './check "$0" "$1" > '"$t"'/$2.log 2>&1; echo $? > '"$t"'/$2.exit' 
+bad=0
+for e in "$t"/*.exit; do n=$(basename "$e" .exit)
+  if [ "$(cat "$e")" = 1 ] && grep -q '^DIFF\|^not well' "$t/$n.log"; then echo "noticed  $n"; else echo "MISSED   $n"; bad=1; fi; done
+exit $bad

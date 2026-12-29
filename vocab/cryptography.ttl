@@ -1,0 +1,106 @@
+@prefix c:    <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
+@prefix sec:  <https://w3id.org/security#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://lambdasistemi.github.io/cryptography-ontology/vocab> a owl:Ontology ;
+  rdfs:label "Cryptography, by what each thing depends on"@en ;
+  dcterms:description "Values, what each is made of, and what somebody has to know to make or open it. The rules in rules/knowledge.ru work out from this who can read what and who can sign as whom."@en ;
+  rdfs:seeAlso sec: ;
+  owl:versionInfo "0.1.0" .
+
+# ---------------------------------------------------------------- values
+
+c:Value a owl:Class ; rdfs:label "Value"@en ;
+  rdfs:comment "Any piece of data somebody can know."@en .
+
+c:Message a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Message"@en ;
+  rdfs:comment "Data with a meaning of its own. It can contain other values."@en .
+
+c:Seed a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Seed"@en ;
+  rdfs:comment "Random data from which keys are made."@en .
+
+c:Key a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Key"@en .
+c:SecretKey a owl:Class ; rdfs:subClassOf c:Key ; rdfs:label "Secret key"@en ;
+  rdfs:comment "The half of a pair that its holder keeps."@en .
+c:PublicKey a owl:Class ; rdfs:subClassOf c:Key ; rdfs:label "Public key"@en ;
+  rdfs:comment "The half of a pair that is given out."@en ;
+  skos:closeMatch sec:Multikey .
+c:SymmetricKey a owl:Class ; rdfs:subClassOf c:Key ; rdfs:label "Symmetric key"@en ;
+  rdfs:comment "One key that both locks and opens."@en .
+c:SharedSecret a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Shared secret"@en ;
+  rdfs:comment "What two parties both reach, by agreement or by encapsulation."@en .
+
+c:Ciphertext a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Ciphertext"@en ;
+  rdfs:comment "A value that hides another. Copies of one value for several people are several ciphertexts."@en .
+c:Encapsulation a owl:Class ; rdfs:subClassOf c:Ciphertext ; rdfs:label "Encapsulation"@en ;
+  rdfs:comment "A ciphertext that hides a new shared secret for the holder of one secret key."@en .
+
+c:Digest a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Digest"@en ;
+  rdfs:comment "A short value that recognises another and does not give it back. Also called a fingerprint or a hash."@en .
+c:Signature a owl:Class ; rdfs:subClassOf c:Value ; rdfs:label "Signature"@en ;
+  skos:closeMatch sec:Proof .
+
+# ---------------------------------------------------------------- what depends on what
+
+c:madeFrom a owl:ObjectProperty ; rdfs:domain c:Value ; rdfs:range c:Value ;
+  rdfs:label "made from"@en ;
+  rdfs:comment "One of the values this one is computed from. Whoever knows all of them can compute it."@en .
+c:publicHalfOf a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:domain c:PublicKey ; rdfs:range c:SecretKey ;
+  rdfs:label "public half of"@en .
+c:agreedBetween a owl:ObjectProperty ; rdfs:domain c:SharedSecret ; rdfs:range c:PublicKey ;
+  rdfs:label "agreed between"@en ;
+  rdfs:comment "One of the two public keys of an agreement. Either secret key reaches the secret, with the public key of the other."@en .
+c:hides a owl:ObjectProperty ; rdfs:domain c:Ciphertext ; rdfs:range c:Value ; rdfs:label "hides"@en .
+c:opensWith a owl:ObjectProperty ; rdfs:domain c:Ciphertext ; rdfs:range c:Value ; rdfs:label "opens with"@en ;
+  rdfs:comment "A value needed to open it. Where there are several, all are needed."@en .
+c:digestOf a owl:ObjectProperty ; rdfs:domain c:Digest ; rdfs:range c:Value ; rdfs:label "digest of"@en .
+c:signs a owl:ObjectProperty ; rdfs:domain c:Signature ; rdfs:range c:Value ; rdfs:label "signs"@en .
+c:verifiesWith a owl:ObjectProperty ; rdfs:domain c:Signature ; rdfs:range c:PublicKey ; rdfs:label "verifies with"@en ;
+  skos:closeMatch sec:verificationMethod .
+c:contains a owl:ObjectProperty ; rdfs:domain c:Message ; rdfs:range c:Value ; rdfs:label "contains"@en .
+
+# ---------------------------------------------------------------- who
+
+c:Agent a owl:Class ; rdfs:label "Agent"@en ; rdfs:comment "Somebody, or a program, that knows things and works out others."@en .
+c:knows a owl:ObjectProperty ; rdfs:domain c:Agent ; rdfs:range c:Value ; rdfs:label "knows"@en ;
+  rdfs:comment "Stated for what somebody starts with; the rules add what follows."@en .
+c:has a owl:ObjectProperty ; rdfs:domain c:Agent ; rdfs:range c:Capability ; rdfs:label "has"@en .
+c:Capability a owl:Class ; rdfs:label "Capability"@en .
+c:quantumComputer a c:Capability ; rdfs:label "a large quantum computer"@en .
+
+# worked out by the rules, never stated
+c:canSignAs a owl:ObjectProperty ; rdfs:domain c:Agent ; rdfs:range c:PublicKey ; rdfs:label "can sign as"@en ;
+  rdfs:comment "Can make signatures that verify with this public key."@en .
+c:covers a owl:ObjectProperty ; rdfs:domain c:Signature ; rdfs:range c:Value ; rdfs:label "covers"@en ;
+  rdfs:comment "Cannot be changed without the signature failing: what is signed, what it contains, and what a digest in it recognises."@en .
+c:canVerify a owl:ObjectProperty ; rdfs:domain c:Agent ; rdfs:range c:Signature ; rdfs:label "can verify"@en .
+
+# ---------------------------------------------------------------- algorithms
+
+c:Algorithm a owl:Class ; rdfs:label "Algorithm"@en .
+c:algorithm a owl:ObjectProperty ; rdfs:domain c:Value ; rdfs:range c:Algorithm ; rdfs:label "algorithm"@en .
+c:Purpose a owl:Class ; rdfs:label "Purpose"@en .
+c:purpose a owl:ObjectProperty ; rdfs:domain c:Algorithm ; rdfs:range c:Purpose ; rdfs:label "purpose"@en .
+c:signing a c:Purpose . c:agreement a c:Purpose . c:encapsulating a c:Purpose . c:locking a c:Purpose . c:digesting a c:Purpose .
+
+c:HardProblem a owl:Class ; rdfs:label "Hard problem"@en ;
+  rdfs:comment "What has to stay hard for an algorithm to protect anything."@en .
+c:restsOn a owl:ObjectProperty ; rdfs:domain c:Algorithm ; rdfs:range c:HardProblem ; rdfs:label "rests on"@en .
+c:solvedBy a owl:ObjectProperty ; rdfs:domain c:HardProblem ; rdfs:range c:Capability ; rdfs:label "solved by"@en .
+
+c:curveDiscreteLogarithm a c:HardProblem ; rdfs:label "discrete logarithm on an elliptic curve"@en ; c:solvedBy c:quantumComputer .
+c:moduleLattices a c:HardProblem ; rdfs:label "learning with errors on module lattices"@en ;
+  rdfs:comment "No way to solve it with a quantum computer is known."@en .
+
+c:Ed25519 a c:Algorithm ; rdfs:label "Ed25519" ; c:purpose c:signing ; c:restsOn c:curveDiscreteLogarithm ; dcterms:source <https://www.rfc-editor.org/rfc/rfc8032> .
+c:X25519 a c:Algorithm ; rdfs:label "X25519" ; c:purpose c:agreement ; c:restsOn c:curveDiscreteLogarithm ; dcterms:source <https://www.rfc-editor.org/rfc/rfc7748> .
+c:ML-KEM-768 a c:Algorithm ; rdfs:label "ML-KEM-768" ; c:purpose c:encapsulating ; c:restsOn c:moduleLattices ; dcterms:source <https://csrc.nist.gov/pubs/fips/203/final> .
+c:ML-DSA-65 a c:Algorithm ; rdfs:label "ML-DSA-65" ; c:purpose c:signing ; c:restsOn c:moduleLattices ; dcterms:source <https://csrc.nist.gov/pubs/fips/204/final> .
+c:ChaCha20-Poly1305 a c:Algorithm ; rdfs:label "ChaCha20-Poly1305" ; c:purpose c:locking ; dcterms:source <https://www.rfc-editor.org/rfc/rfc8439> .
+c:SHA-512 a c:Algorithm ; rdfs:label "SHA-512" ; c:purpose c:digesting ; dcterms:source <https://csrc.nist.gov/pubs/fips/180-4/upd1/final> .
+c:BLAKE2b a c:Algorithm ; rdfs:label "BLAKE2b" ; c:purpose c:digesting ; dcterms:source <https://www.rfc-editor.org/rfc/rfc7693> .

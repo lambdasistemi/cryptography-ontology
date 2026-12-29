@@ -1,0 +1,18 @@
+@prefix c:   <https://lambdasistemi.github.io/cryptography-ontology/vocab#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix :    <https://lambdasistemi.github.io/cryptography-ontology/shapes#> .
+
+:ciphertext a sh:NodeShape ; sh:targetClass c:Ciphertext , c:Encapsulation ;
+  sh:property [ sh:path c:hides ; sh:minCount 1 ; sh:message "A ciphertext says what it hides." ] ;
+  sh:property [ sh:path c:opensWith ; sh:minCount 1 ; sh:message "A ciphertext says what it opens with; without it, nobody is found to open it." ] .
+:public a sh:NodeShape ; sh:targetClass c:PublicKey ;
+  sh:property [ sh:path c:publicHalfOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A public key is the half of one secret key." ] ;
+  sh:property [ sh:path c:algorithm ; sh:minCount 1 ; sh:message "A public key names its algorithm, or nobody is found to break it." ] .
+:signature a sh:NodeShape ; sh:targetClass c:Signature ;
+  sh:property [ sh:path c:signs ; sh:minCount 1 ; sh:message "A signature says what it signs." ] ;
+  sh:property [ sh:path c:verifiesWith ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A signature verifies with one public key." ] ;
+  sh:property [ sh:path ( c:verifiesWith c:algorithm c:purpose ) ; sh:hasValue c:signing ; sh:message "A signature verifies with a key made for signing." ] .
+:digest a sh:NodeShape ; sh:targetClass c:Digest ;
+  sh:property [ sh:path c:digestOf ; sh:minCount 1 ; sh:message "A digest says what it recognises." ] .
+:agreement a sh:NodeShape ; sh:targetSubjectsOf c:agreedBetween ;
+  sh:property [ sh:path c:agreedBetween ; sh:minCount 2 ; sh:maxCount 2 ; sh:message "An agreement is between two public keys." ] .
