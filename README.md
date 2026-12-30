@@ -15,3 +15,7 @@ An RDF vocabulary that says what each cryptographic value is made of and what it
 ## What an answer means
 
 "Can read" means that the value follows from what somebody starts with, by these rules. "Cannot" means only that these rules do not find it: algorithms are taken as perfect, and a fact left out of a description, or a way of attack no rule tells, is not found. Guessing a password, timing, or a random number used twice are not described. It is a map of a design, not a proof of it.
+
+## Licence
+
+Apache License 2.0, in [LICENSE](LICENSE).
